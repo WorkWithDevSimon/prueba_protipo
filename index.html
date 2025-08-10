@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Gestión de Proyectos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .pregunta {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .pregunta.correcta {
+            border-color: #2ecc71;
+            background: #eafaf1;
+        }
+
+        .pregunta.incorrecta {
+            border-color: #e74c3c;
+            background: #fdecea;
+        }
+
+        .opciones {
+            margin-top: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        button {
+            background: #3498db;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .resultado {
+            text-align: center;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+
+        .correcto {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .incorrecto {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Quiz: Gestión de Proyectos (PMBOK)</h1>
+
+    <div id="quiz"></div>
+    <button onclick="validarRespuestas()">Validar Respuestas</button>
+    <div class="resultado" id="resultado"></div>
+
+    <script>
+        const preguntas = [
+            {
+                texto: "1️⃣ ¿Qué es un proyecto según el PMBOK?",
+                opciones: [
+                    "Un esfuerzo temporal que crea un producto, servicio o resultado único",
+                    "Una operación continua sin fecha de finalización",
+                    "Un conjunto de tareas repetitivas"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "2️⃣ La temporalidad de un proyecto significa:",
+                opciones: [
+                    "No tiene inicio ni fin",
+                    "Tiene un inicio y un fin definidos",
+                    "Se repite indefinidamente"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "3️⃣ VUCA significa: Volátil, Unificado, Complejo y Asertivo.",
+                opciones: ["Verdadero", "Falso"],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "4️⃣ ¿Cuál de estos es un ejemplo de programa?",
+                opciones: [
+                    "Un solo proyecto de construcción",
+                    "Un grupo de proyectos relacionados que buscan beneficios estratégicos",
+                    "Un conjunto de tareas operativas"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "5️⃣ ¿Cuál es la función principal de una PMO Directiva?",
+                opciones: [
+                    "Brindar recomendaciones",
+                    "Dirigir y tomar todas las decisiones de los proyectos",
+                    "Aprobar sólo los presupuestos"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "6️⃣ Las operaciones son trabajos continuos y repetitivos.",
+                opciones: ["Verdadero", "Falso"],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "7️⃣ ¿Qué significa elaborar progresivamente un proyecto?",
+                opciones: [
+                    "Definirlo y mejorarlo poco a poco",
+                    "Hacerlo en una sola etapa",
+                    "No planificarlo nunca"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "8️⃣ ¿Qué tipo de PMO solo brinda plantillas y asistencia cuando se le pide?",
+                opciones: [
+                    "PMO Directiva",
+                    "PMO de Control",
+                    "PMO de Apoyo"
+                ],
+                respuestaCorrecta: 2
+            },
+            {
+                texto: "9️⃣ Un portafolio agrupa proyectos relacionados únicamente.",
+                opciones: ["Verdadero", "Falso"],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "🔟 ¿Qué ciclo de vida del proyecto entrega el producto por etapas funcionales?",
+                opciones: [
+                    "Predictivo",
+                    "Incremental",
+                    "Ágil"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "1️⃣1️⃣ ¿Cuál NO es un factor ambiental de la empresa (EEF)?",
+                opciones: [
+                    "Cultura organizacional",
+                    "Datos históricos de proyectos",
+                    "Condiciones del mercado"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "1️⃣2️⃣ ¿Qué hace el Acta de Constitución de un proyecto?",
+                opciones: [
+                    "Autoriza formalmente el proyecto y nombra al director",
+                    "Es un resumen técnico de las tareas",
+                    "Define únicamente el presupuesto"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "1️⃣3️⃣ ¿Qué significa la letra 'A' en la matriz RACI?",
+                opciones: [
+                    "Aprobador",
+                    "Ayudante",
+                    "Asistente"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "1️⃣4️⃣ En un ciclo ágil, el trabajo se hace en:",
+                opciones: [
+                    "Fases rígidas y predefinidas",
+                    "Etapas flexibles con cambios frecuentes",
+                    "Una sola entrega final"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "1️⃣5️⃣ ¿Cuál de estas es una función de la PMO de Control?",
+                opciones: [
+                    "Asignar recursos entre proyectos",
+                    "Supervisar que se sigan procesos y estándares",
+                    "Decidir si un proyecto continúa o no"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "1️⃣6️⃣ ¿Qué significa KPI en la gestión de proyectos?",
+                opciones: [
+                    "Key Performance Indicator",
+                    "Knowledge Process Integration",
+                    "Known Project Initiative"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "1️⃣7️⃣ El ciclo de vida predictivo es ideal cuando:",
+                opciones: [
+                    "Hay muchos cambios durante el proyecto",
+                    "Los requisitos son claros desde el inicio",
+                    "Se trabaja con metodologías ágiles"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "1️⃣8️⃣ ¿Cuál es una característica de una estructura matricial en proyectos?",
+                opciones: [
+                    "Los miembros del equipo reportan solo a un jefe funcional",
+                    "Combina jefes funcionales y de proyecto",
+                    "No existe un director de proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "1️⃣9️⃣ En la matriz RACI, ¿qué significa la letra 'C'?",
+                opciones: [
+                    "Consultado",
+                    "Controlador",
+                    "Corrector"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "2️⃣0️⃣ Un proyecto termina cuando:",
+                opciones: [
+                    "Se cumplen los objetivos o ya no es necesario",
+                    "Se convierte en una operación continua",
+                    "El director de proyecto lo decide sin autorización"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "2️⃣1️⃣ ¿Cuál es el objetivo principal de Planificar la Gestión del Alcance?",
+                opciones: [
+                    "Definir cómo se gestionará el alcance durante el ciclo de vida del proyecto",
+                    "Dividir el trabajo en paquetes manejables",
+                    "Estimar la duración de las actividades"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "2️⃣2️⃣ La Matriz de Trazabilidad de Requisitos sirve para:",
+                opciones: [
+                    "Relacionar cada requisito con su origen y seguimiento",
+                    "Dividir actividades en tareas pequeñas",
+                    "Estimar costos asociados al cronograma"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "2️⃣3️⃣ Crear la EDT (WBS) permite:",
+                opciones: [
+                    "Definir cómo se gestionarán los interesados",
+                    "Visualizar jerárquicamente el trabajo del proyecto",
+                    "Medir el rendimiento del cronograma"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "2️⃣4️⃣ El proceso de Validar el Alcance busca:",
+                opciones: [
+                    "Obtener la aceptación formal de los entregables",
+                    "Calcular los costos finales del proyecto",
+                    "Determinar la duración de cada actividad"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "2️⃣5️⃣ ¿Qué técnica se usa para recopilar requisitos?",
+                opciones: [
+                    "Entrevistas, encuestas y talleres",
+                    "Diagrama de Gantt",
+                    "Control del cronograma"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "2️⃣6️⃣ La Línea Base del Cronograma es:",
+                opciones: [
+                    "El cronograma aprobado que sirve como referencia",
+                    "Una lista de hitos sin duración",
+                    "Una técnica para estimar costos"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "2️⃣7️⃣ Controlar el Cronograma sirve para:",
+                opciones: [
+                    "Aprobar los costos del proyecto",
+                    "Monitorear el progreso del cronograma y tomar acciones correctivas",
+                    "Crear la lista de interesados"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "2️⃣8️⃣ El método EVM (Valor Ganado) se utiliza en:",
+                opciones: [
+                    "Gestión de Costos",
+                    "Gestión de Interesados",
+                    "Gestión de Cronograma"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "2️⃣9️⃣ El CPI (Índice de Desempeño del Costo) mayor a 1 indica:",
+                opciones: [
+                    "Que el proyecto es ineficiente en costos",
+                    "Que el proyecto está usando bien los recursos",
+                    "Que se necesita un cambio de alcance"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "3️⃣0 Identificar los Riesgos significa:",
+                opciones: [
+                    "Reconocer eventos inciertos que pueden impactar el proyecto",
+                    "Calcular costos aproximados del proyecto",
+                    "Definir el cronograma del proyecto"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "3️⃣1️⃣ Las estrategias 'Mitigar' y 'Transferir' se usan para:",
+                opciones: [
+                    "Gestionar amenazas en riesgos",
+                    "Dividir actividades en paquetes de trabajo",
+                    "Crear un cronograma detallado"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "3️⃣2️⃣ ¿Qué entregable surge de Planificar la Gestión de los Riesgos?",
+                opciones: [
+                    "Plan de gestión de riesgos",
+                    "Registro de interesados",
+                    "Línea base del alcance"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "3️⃣3️⃣ En la Gestión de los Interesados, el 'Plan de Involucramiento' sirve para:",
+                opciones: [
+                    "Establecer estrategias de comunicación y participación",
+                    "Definir el presupuesto del proyecto",
+                    "Analizar probabilidades e impactos de riesgos"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "3️⃣4 Monitorear el Involucramiento de Interesados permite:",
+                opciones: [
+                    "Asegurar que las estrategias de participación funcionen",
+                    "Controlar los costos reales del proyecto",
+                    "Crear la EDT del proyecto"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "3️⃣5️⃣ ¿Qué significa 'Scope Creep' en el Control del Alcance?",
+                opciones: [
+                    "Cambios no autorizados que aumentan el trabajo del proyecto",
+                    "Uso eficiente del presupuesto",
+                    "Secuenciar actividades según sus dependencias"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "3️⃣6️⃣ ¿Qué es el Diccionario de la EDT (WBS)?",
+                opciones: [
+                    "Un documento que explica cada paquete de trabajo en detalle",
+                    "Una lista de interesados y sus roles",
+                    "Una herramienta para estimar costos"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "3️⃣7️⃣ ¿Cuál es el objetivo de Determinar el Presupuesto en la gestión de costos?",
+                opciones: [
+                    "Aprobar los entregables del proyecto",
+                    "Suma todas las estimaciones para definir el presupuesto total",
+                    "Monitorear riesgos en el proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "3️⃣8️⃣ En la gestión de riesgos, realizar un análisis cualitativo significa:",
+                opciones: [
+                    "Evaluar los riesgos según su impacto y probabilidad de forma subjetiva",
+                    "Medir numéricamente los riesgos más importantes",
+                    "Evitar cualquier riesgo antes de que ocurra"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "3️⃣9️⃣ El Registro de Interesados incluye:",
+                opciones: [
+                    "El cronograma aprobado del proyecto",
+                    "Nombres, roles, influencia y expectativas de los interesados",
+                    "La lista de paquetes de trabajo"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "4️⃣0️⃣ En Controlar los Costos, ¿qué indica un CV (Variación del costo) negativo?",
+                opciones: [
+                    "El proyecto tiene sobrecosto",
+                    "El proyecto es más eficiente de lo esperado",
+                    "El cronograma tiene un retraso"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "4️⃣1️⃣ ¿Cuál es un entregable clave al Identificar los Riesgos?",
+                opciones: [
+                    "📂 Registro de riesgos",
+                    "📄 Plan de gestión de requisitos",
+                    "📅 Cronograma aprobado"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "4️⃣2️⃣ En la Gestión de Cronograma, los hitos son:",
+                opciones: [
+                    "Actividades con duración definida",
+                    "Eventos importantes sin duración",
+                    "Paquetes de trabajo dentro de la EDT"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "4️⃣3️⃣ ¿Qué indica un CPI (Índice de desempeño del costo) menor a 1?",
+                opciones: [
+                    "El proyecto está por debajo del presupuesto",
+                    "El proyecto es ineficiente en costos",
+                    "El cronograma está adelantado"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "4️⃣4️⃣ Planificar la Respuesta a los Riesgos sirve para:",
+                opciones: [
+                    "Crear el cronograma base del proyecto",
+                    "Diseñar estrategias para amenazas y oportunidades",
+                    "Validar los entregables con el cliente"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "4️⃣5️⃣ En la gestión de interesados, ¿qué significa involucrar activamente?",
+                opciones: [
+                    "Enviar solo reportes mensuales",
+                    "Mantener comunicación constante y atender sus inquietudes",
+                    "Asignarles tareas técnicas del proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+
+            {
+                texto: "4️⃣6️⃣ ¿Cuál es el objetivo principal de la Gestión de la Calidad?",
+                opciones: [
+                    "Cumplir con los costos del proyecto",
+                    "Asegurar que el proyecto cumpla estándares y expectativas del cliente",
+                    "Definir el cronograma del proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "4️⃣7️⃣ Planificar la Gestión de la Calidad permite:",
+                opciones: [
+                    "Definir estándares, procedimientos y métricas para evaluar la calidad",
+                    "Contratar proveedores para el proyecto",
+                    "Asignar recursos humanos y materiales"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "4️⃣8️⃣ Gestionar la Calidad implica:",
+                opciones: [
+                    "Medir y validar los entregables finales",
+                    "Realizar auditorías y mejorar procesos continuamente",
+                    "Definir el presupuesto del proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "4️⃣9️⃣ Controlar la Calidad se centra en:",
+                opciones: [
+                    "Motivar al equipo de trabajo",
+                    "Inspeccionar entregables y validar que cumplen los estándares",
+                    "Planificar el cronograma del proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "5️⃣0️⃣ ¿Qué proceso calcula la cantidad y tipo de recursos necesarios para cada actividad?",
+                opciones: [
+                    "Planificar la Gestión de Recursos",
+                    "Estimar los Recursos",
+                    "Adquirir Recursos"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "5️⃣1️⃣ El proceso de Adquirir Recursos consiste en:",
+                opciones: [
+                    "Calcular el tiempo para cada actividad",
+                    "Contratar personal y obtener materiales necesarios",
+                    "Definir la estructura de trabajo (EDT)"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "5️⃣2️⃣ Desarrollar el Equipo busca:",
+                opciones: [
+                    "Crear el presupuesto total del proyecto",
+                    "Mejorar habilidades y motivar al equipo",
+                    "Supervisar las adquisiciones del proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "5️⃣3️⃣ Dirigir al Equipo implica:",
+                opciones: [
+                    "Definir hitos importantes del cronograma",
+                    "Liderar, supervisar y resolver conflictos del equipo",
+                    "Controlar los costos del proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "5️⃣4️⃣ ¿Qué incluye el Plan de Comunicaciones?",
+                opciones: [
+                    "Solo la lista de interesados",
+                    "Información sobre qué comunicar, cómo, a quién y con qué frecuencia",
+                    "Estimaciones de costos y cronogramas"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "5️⃣5️⃣ Monitorear las Comunicaciones sirve para:",
+                opciones: [
+                    "Asegurar que el flujo de información sea eficiente y realizar ajustes",
+                    "Controlar los recursos materiales del proyecto",
+                    "Contratar servicios de proveedores externos"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "5️⃣6️⃣ ¿Cuál es el propósito de Planificar la Gestión de las Adquisiciones?",
+                opciones: [
+                    "Definir qué se va a comprar, cómo buscar proveedores y los tipos de contratos",
+                    "Contratar al equipo del proyecto",
+                    "Estimar la duración de las actividades"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "5️⃣7️⃣ Efectuar las Adquisiciones consiste en:",
+                opciones: [
+                    "Seleccionar proveedores, negociar contratos y asegurar entregas",
+                    "Aprobar los entregables finales del proyecto",
+                    "Definir los hitos principales del cronograma"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "5️⃣8️⃣ ¿Qué se hace en Controlar las Adquisiciones?",
+                opciones: [
+                    "Supervisar proveedores y gestionar cambios en contratos si es necesario",
+                    "Motivar al equipo de trabajo",
+                    "Realizar el análisis de riesgos del proyecto"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "5️⃣9️⃣ En Gestión de Recursos, ¿qué se genera al planificar la gestión?",
+                opciones: [
+                    "Un plan de recursos que define asignaciones y gestión del equipo",
+                    "El registro de interesados",
+                    "El cronograma base del proyecto"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "6️⃣0️⃣ ¿Cuál de estas actividades corresponde a Gestionar las Comunicaciones?",
+                opciones: [
+                    "Enviar, recibir y almacenar la información del proyecto",
+                    "Controlar los costos y cronograma",
+                    "Crear la EDT (WBS)"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "6️⃣1️⃣ ¿Qué proceso busca definir cómo se gestionará la calidad durante todo el proyecto?",
+                opciones: [
+                    "Controlar la Calidad",
+                    "Planificar la Gestión de la Calidad",
+                    "Gestionar las Adquisiciones"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "6️⃣2️⃣ En la Gestión de los Recursos, ¿qué significa Desarrollar el Equipo?",
+                opciones: [
+                    "Crear el cronograma base del proyecto",
+                    "Mejorar habilidades, motivación y colaboración del equipo",
+                    "Adquirir materiales para el proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "6️⃣3️⃣ ¿Cuál es el propósito de Gestionar las Comunicaciones?",
+                opciones: [
+                    "Definir los costos del proyecto",
+                    "Asegurar que la información fluya correctamente entre los involucrados",
+                    "Identificar los interesados del proyecto"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "6️⃣4️⃣ ¿Qué se realiza en el proceso de Controlar las Adquisiciones?",
+                opciones: [
+                    "Estimar los recursos necesarios",
+                    "Supervisar el cumplimiento de contratos por parte de los proveedores",
+                    "Definir métricas de calidad"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "6️⃣5️⃣ Monitorear las Comunicaciones permite:",
+                opciones: [
+                    "Ajustar las estrategias de comunicación si no son efectivas",
+                    "Contratar personal externo para el proyecto",
+                    "Calcular los costos estimados"
+                ],
+                respuestaCorrecta: 0
+            },
+            {
+                texto: "6️⃣6️⃣ ¿Cuál es un entregable clave en Planificar la Gestión de Recursos?",
+                opciones: [
+                    "El cronograma base del proyecto",
+                    "El plan de recursos con asignaciones y estrategias de gestión",
+                    "La matriz de trazabilidad de requisitos"
+                ],
+                respuestaCorrecta: 1
+            },
+            {
+                texto: "6️⃣7️⃣ Efectuar las Adquisiciones incluye:",
+                opciones: [
+                    "Definir métricas de calidad y estándares",
+                    "Negociar contratos y obtener acuerdos con proveedores",
+                    "Crear la estructura de desglose del trabajo (EDT)"
+                ],
+                respuestaCorrecta: 1
+            }
+
+
+
+
+
+
+
+        ];
+
+        const quiz = document.getElementById("quiz");
+
+        preguntas.forEach((pregunta, index) => {
+            const div = document.createElement("div");
+            div.classList.add("pregunta");
+            let html = `<p>${pregunta.texto}</p><div class="opciones">`;
+            pregunta.opciones.forEach((opcion, i) => {
+                html += `
+          <label>
+            <input type="radio" name="pregunta${index}" value="${i}">
+            ${opcion}
+          </label>
+        `;
+            });
+            html += `</div>`;
+            div.innerHTML = html;
+            quiz.appendChild(div);
+        });
+
+        function validarRespuestas() {
+            let correctas = 0;
+            let incorrectas = 0;
+
+            preguntas.forEach((pregunta, index) => {
+                const seleccionada = document.querySelector(`input[name="pregunta${index}"]:checked`);
+                const divPregunta = document.querySelectorAll(".pregunta")[index];
+
+                if (seleccionada) {
+                    const valor = parseInt(seleccionada.value);
+                    if (valor === pregunta.respuestaCorrecta) {
+                        divPregunta.classList.add("correcta");
+                        divPregunta.classList.remove("incorrecta");
+                        correctas++;
+                    } else {
+                        divPregunta.classList.add("incorrecta");
+                        divPregunta.classList.remove("correcta");
+                        incorrectas++;
+                    }
+                } else {
+                    divPregunta.classList.add("incorrecta");
+                    divPregunta.classList.remove("correcta");
+                    incorrectas++;
+                }
+            });
+
+            const resultado = document.getElementById("resultado");
+            resultado.innerHTML = `
+        ✅ <span class="correcto">${correctas} correctas</span> |
+        ❌ <span class="incorrecto">${incorrectas} incorrectas</span>
+      `;
+        }
+    </script>
+</body>
+
+</html>
